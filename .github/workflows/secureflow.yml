@@ -1,0 +1,35 @@
+name: SecureFlow CI Gate
+
+on:
+  push:
+    branches: [ main, dev ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  security-gate:
+    name: Run Security Scan & Gate Check
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Codebase
+      uses: actions/checkout@v3
+
+    - name: Setup Python Runtime
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.12'
+
+    - name: Install Scanner Tool
+      run: |
+        python -m pip install --upgrade pip
+        # Install the secureflow package from the workspace
+        pip install -e .
+
+    # Optionally run Docker Trivy scanner if you have Docker in GitHub Actions (starts automatically)
+    - name: Run SecureFlow Quality Gate Scan
+      run: |
+        # This will scan the root repository directory
+        # It reads E:\SecureFlow\secureflow.yaml for thresholds
+        # If score is below 80, or there are critical/high findings, it will exit with code 1, blocking the CI pipeline.
+        secureflow --path .

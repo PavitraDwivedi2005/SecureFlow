@@ -1,0 +1,53 @@
+# SecureFlow Security Gate Configuration
+
+gate:
+  # Enable/disable blocking deployment based on finding severity
+  fail_on_critical: true
+  fail_on_high: true
+  
+  # Maximum allowed findings before blocking
+  max_medium_findings: 3
+  max_low_findings: 10
+  
+  # Minimum score required to pass (0 to 100)
+  min_security_score: 80
+
+scanners:
+  # Static Application Security Testing
+  sast:
+    enabled: true
+    exclude_paths:
+      - "venv"
+      - ".git"
+      - "tests"
+      - "dist"
+      - "build"
+      
+  # Dependency Audit
+  dependency:
+    enabled: true
+    
+  # Hardcoded Secrets Detection
+  secrets:
+    enabled: true
+    # Regex patterns to detect secrets
+    patterns:
+      - name: "AWS API Key"
+        regex: "AKIA[0-9A-Z]{16}"
+      - name: "AWS Secret Access Key"
+        regex: "key|secret|pass|token"  # refined inside scanner logic
+      - name: "Generic API Key"
+        regex: "(?:key|api_key|apikey|secret|token|password|passwd|auth)\\s*=\\s*['\"][a-zA-Z0-9_\\-]{16,}['\"]"
+      - name: "Slack Webhook"
+        regex: "https://hooks\\.slack\\.com/services/[T][A-Z0-9_]{8}/[B][A-Z0-9_]{8}/[a-zA-Z0-9_]{24}"
+      - name: "Private Key"
+        regex: "-----BEGIN [A-Z ]+ PRIVATE KEY-----"
+
+  # Container Security Audit
+  container:
+    enabled: true
+    # Static Dockerfile analysis checks
+    static_checks:
+      fail_on_root_user: true
+      fail_on_missing_healthcheck: false
+      warn_on_latest_tag: true

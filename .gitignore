@@ -1,0 +1,23 @@
+# Python cache and distribution files
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+venv/
+.venv/
+env/
+.env/
+
+# Databases & local scan outputs
+secureflow.db
+report.json
+report.html
+
+# OS and IDE configuration
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
